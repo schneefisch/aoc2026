@@ -1,4 +1,5 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm") version "2.4.21"
@@ -14,9 +15,15 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// Kotlin 2.4.21 emits bytecode up to Java 26 only; compileJava must match or the build fails.
+java {
+    targetCompatibility = JavaVersion.toVersion(26)
+}
+
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(27)
     compilerOptions {
+        jvmTarget = JvmTarget.JVM_26
         allWarningsAsErrors = true
     }
 }
