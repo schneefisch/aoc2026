@@ -7,7 +7,7 @@ import kotlin.test.Test
 class Day01Test {
     @Test
     fun `part 1 example`() {
-        assertAnswer(expected = null, actual = Day01.part1(readInput(1, example = true)))
+        assertAnswer(expected = 186276, actual = Day01.part1(readInput(1, example = true)))
     }
 
     @Test
