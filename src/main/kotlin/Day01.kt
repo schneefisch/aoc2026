@@ -1,9 +1,9 @@
 package aoc
 
 object Day01 : Day {
-    override fun part1(input: String) = topBoxes(input, compareByDescending { it.value })
+    override fun part1(input: String) = topBoxes(input, compareByDescending { (_, occ) -> occ })
 
-    override fun part2(input: String) = topBoxes(input, compareBy { it.value })
+    override fun part2(input: String) = topBoxes(input, compareBy { (_, occ) -> occ })
 
     private fun topBoxes(input: String, order: Comparator<Map.Entry<Int, Int>>): Int = input.lines()
         .map(String::toInt)
