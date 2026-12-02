@@ -13,5 +13,5 @@ object Day01 : Day {
         .sortedWith(order)
         .take(3)
         .map { it.key }
-        .reduce(Int::times)
+        .reduce(Math::multiplyExact)
 }
