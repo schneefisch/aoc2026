@@ -1,28 +1,23 @@
 package aoc
 
 object Day02 : Day {
+    private const val WAYPOINTS = "roygbv"
+
     override fun part1(input: String): Int = runProgram(input)
 
     override fun part2(input: String): Int {
-        // first, I need to re-arrange
-        val sortedCountedWaypoints = input.toCharArray()
-            // convert to their numbers, so we can easily sort
-            .map { pointToNumber(it) }
-            .groupBy { it }
-//            .onEach { println("${numberToPoint(it.key)}:${it.value.size}") }
-            .mapValues { it.value.size }
-            // sorting by their order
-            .toSortedMap()
+        // this includes ONLY THE COUNT, but in the correct order!
+        val countPerWaypoint = input
+            .groupingBy { pointToNumber(it) }
+            .eachCount()
 
-        // add x times r,
-        // then y times y
-        val program = listOf(0, 5, 4, 3, 2, 1) // intended order
-            .map { intendedOrderIndex ->
-                val waypoint = numberToPoint(intendedOrderIndex)
-                val multiplier = sortedCountedWaypoints[intendedOrderIndex] ?: return@map ""
-                return@map waypoint.toString().repeat(multiplier)
+        // furthest move is the same color again, then the one just before it, and so on
+        val program = listOf(0, 5, 4, 3, 2, 1)
+            .joinToString("") {
+                numberToPoint(it)
+                    .toString()
+                    .repeat(countPerWaypoint[it] ?: 0)
             }
-            .joinToString("")
 
         return runProgram(program)
     }
@@ -32,14 +27,7 @@ object Day02 : Day {
      * roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
      * Always starting at the first red (r)
      *
-     * Colours as numbers
-     * r = 0
-     * o = 1
-     * y = 2
-     * g = 3
-     * b = 4
-     * v = 5
-     * Starting at 0
+     * Colors as numbers: their index in [WAYPOINTS]
      */
     private fun runProgram(input: String): Int = ("r$input")
         .map { pointToNumber(it) }
@@ -56,26 +44,11 @@ object Day02 : Day {
         //    │ v(5) → b(4) │ (-2).mod(6) + 1 │ 5        │
         //    └─────────────┴─────────────────┴──────────┘
         // important: diff between `mod` and `%`
-        // % does not invert the negative values!
-        .sumOf { (from, to) -> (to - from - 1).mod(6) + 1 }
+        // % does take the "Vorzeichen" of the dividend; mod takes that of the divisor.
+        .sumOf { (from, to) -> (to - from - 1).mod(WAYPOINTS.length) + 1 }
 
-    fun pointToNumber(point: Char): Int = when (point) {
-        'r' -> 0
-        'o' -> 1
-        'y' -> 2
-        'g' -> 3
-        'b' -> 4
-        'v' -> 5
-        else -> throw IllegalArgumentException("Invalid coordinate $point")
-    }
+    fun pointToNumber(point: Char): Int =
+        WAYPOINTS.indexOf(point).also { require(it >= 0) { "Invalid waypoint $point" } }
 
-    fun numberToPoint(number: Int): Char = when (number) {
-        0 -> 'r'
-        1 -> 'o'
-        2 -> 'y'
-        3 -> 'g'
-        4 -> 'b'
-        5 -> 'v'
-        else -> throw IllegalArgumentException("Invalid number $number")
-    }
+    fun numberToPoint(number: Int): Char = WAYPOINTS[number]
 }
