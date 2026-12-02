@@ -41,28 +41,23 @@ object Day02 : Day {
      * v = 5
      * Starting at 0
      */
-    private fun runProgram(input: String): Int {
-        var position = 0
-        var distance = 0
-
-        input.toCharArray()
-            .map { pointToNumber(it) }
-            .forEach { nextWaypoint: Int ->
-                // when same colour again, leave position and just count one round to the distance
-                if (nextWaypoint == position) {
-                    distance += 6
-                } else if (nextWaypoint < position) {
-                    // I need to round trip once
-                    val remainingDistance = 6 - position // I'm at position 0
-                    distance += remainingDistance + nextWaypoint
-                } else {
-                    distance += nextWaypoint - position
-                }
-                position = nextWaypoint
-            }
-
-        return distance
-    }
+    private fun runProgram(input: String): Int = ("r$input")
+        .map { pointToNumber(it) }
+        // building pairs of current with next
+        .zipWithNext()
+        // calculate distance for each pair
+        //    ┌─────────────┬─────────────────┬──────────┐
+        //    │  from → to  │    Rechnung     │ Ergebnis │
+        //    ├─────────────┼─────────────────┼──────────┤
+        //    │ r(0) → o(1) │ 0.mod(6) + 1    │ 1        │
+        //    ├─────────────┼─────────────────┼──────────┤
+        //    │ b(4) → b(4) │ (-1).mod(6) + 1 │ 6        │
+        //    ├─────────────┼─────────────────┼──────────┤
+        //    │ v(5) → b(4) │ (-2).mod(6) + 1 │ 5        │
+        //    └─────────────┴─────────────────┴──────────┘
+        // important: diff between `mod` and `%`
+        // % does not invert the negative values!
+        .sumOf { (from, to) -> (to - from - 1).mod(6) + 1 }
 
     fun pointToNumber(point: Char): Int = when (point) {
         'r' -> 0
