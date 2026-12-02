@@ -1,17 +1,17 @@
 package aoc
 
 object Day01 : Day {
-    override fun part1(input: String): Int = topBoxes(input, compareByDescending { it.value }, 3)
+    override fun part1(input: String) = topBoxes(input, compareByDescending { it.value })
 
-    override fun part2(input: String): Any = topBoxes(input, compareBy { it.value }, 3)
+    override fun part2(input: String) = topBoxes(input, compareBy { it.value })
 
-    private fun topBoxes(input: String, order: Comparator<Map.Entry<Int, Int>>, topX: Int): Int = input.lines()
+    private fun topBoxes(input: String, order: Comparator<Map.Entry<Int, Int>>): Int = input.lines()
         .map(String::toInt)
         .groupingBy { it }
         .eachCount()
         .entries
         .sortedWith(order)
-        .take(topX)
+        .take(3)
         .map { it.key }
         .reduce(Int::times)
 }

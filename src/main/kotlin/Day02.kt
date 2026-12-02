@@ -3,7 +3,7 @@ package aoc
 object Day02 : Day {
     private const val WAYPOINTS = "roygbv"
 
-    override fun part1(input: String): Int = runProgram(input)
+    override fun part1(input: String) = runProgram(input)
 
     override fun part2(input: String): Int {
         // this includes ONLY THE COUNT, but in the correct order!
@@ -29,7 +29,7 @@ object Day02 : Day {
      *
      * Colors as numbers: their index in [WAYPOINTS]
      */
-    private fun runProgram(input: String): Int = ("r$input")
+    private fun runProgram(input: String) = ("r$input")
         .map { pointToNumber(it) }
         // building pairs of current with next
         .zipWithNext()
@@ -47,8 +47,8 @@ object Day02 : Day {
         // % does take the "Vorzeichen" of the dividend; mod takes that of the divisor.
         .sumOf { (from, to) -> (to - from - 1).mod(WAYPOINTS.length) + 1 }
 
-    fun pointToNumber(point: Char): Int =
+    fun pointToNumber(point: Char) =
         WAYPOINTS.indexOf(point).also { require(it >= 0) { "Invalid waypoint $point" } }
 
-    fun numberToPoint(number: Int): Char = WAYPOINTS[number]
+    fun numberToPoint(number: Int) = WAYPOINTS[number]
 }
