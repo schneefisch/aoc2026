@@ -4,9 +4,27 @@ object Day02 : Day {
     override fun part1(input: String): Int = runProgram(input)
 
     override fun part2(input: String): Int {
+        // first, I need to re-arrange
+        val sortedCountedWaypoints = input.toCharArray()
+            // convert to their numbers, so we can easily sort
+            .map { pointToNumber(it) }
+            .groupBy { it }
+//            .onEach { println("${numberToPoint(it.key)}:${it.value.size}") }
+            .mapValues { it.value.size }
+            // sorting by their order
+            .toSortedMap()
 
+        // add x times r,
+        // then y times y
+        val program = listOf(0, 5, 4, 3, 2, 1) // intended order
+            .map { intendedOrderIndex ->
+                val waypoint = numberToPoint(intendedOrderIndex)
+                val multiplier = sortedCountedWaypoints[intendedOrderIndex] ?: return@map ""
+                return@map waypoint.toString().repeat(multiplier)
+            }
+            .joinToString("")
 
-        return runProgram(input)
+        return runProgram(program)
     }
 
     /**
