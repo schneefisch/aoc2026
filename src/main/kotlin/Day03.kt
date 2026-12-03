@@ -1,5 +1,7 @@
 package aoc
 
+import aoc.shared.Point
+
 object Day03 : Day {
 
     private var map = listOf<String>()
@@ -26,7 +28,7 @@ object Day03 : Day {
                 if (ch == '#') {
                     // I need to check all other trees to the right side
 
-                    for (pos in x+1..<line.length) {
+                    for (pos in x + 1..<line.length) {
                         val field = line[pos]
                         if (field == '#') {
                             // get distance:
@@ -46,14 +48,32 @@ object Day03 : Day {
         return squares
     }
 
-    override fun part2(input: String): Int = TODO()
+    override fun part2(input: String): Int {
+        val trees = parseTrees(input)
+        return trees.sumOf { a ->
+            trees.count { b ->
+                val offset = (b - a).rotate()
+                a != b && a + offset in trees && b + offset in trees
+            }
+        } / 4
+    }
+
+    private fun parseTrees(input: String): Set<Point> = buildSet {
+        input.lines()
+            .forEachIndexed { y, line ->
+                line.forEachIndexed { x, ch ->
+                    if (ch == '#') add(Point(x, y))
+                }
+            }
+    }
 
     fun hasSymbol(search: Char, coordinates: Pair<Int, Int>): Boolean {
         val x = coordinates.first
         val y = coordinates.second
         // first check if in bounds
         if (y >= map.size ||
-            x >= map[0].length) {
+            x >= map[0].length
+        ) {
             return false
         }
 

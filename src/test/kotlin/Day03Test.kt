@@ -22,14 +22,15 @@ class Day03Test {
         assertAnswer(expected = 366, actual = Day03.part1(readInput(3)))
     }
 
-    @Test
-    fun `part 2 example`() {
-        assertAnswer(expected = null, actual = Day03.part2(readInput(3, example = true)))
+    @ParameterizedTest
+    @FieldSource("samplesPart2")
+    fun `part 2 example`(text: String, expected: Int) {
+        assertAnswer(expected = expected, actual = Day03.part2(text))
     }
 
     @Test
     fun `part 2`() {
-        assertAnswer(expected = null, actual = Day03.part2(readInput(3)))
+        assertAnswer(expected = 1696, actual = Day03.part2(readInput(3)))
     }
 
     companion object {
@@ -145,6 +146,105 @@ class Day03Test {
                         #####
                     """.trimIndent()
                 ), 30
+            )
+        )
+
+        val samplesPart2 = listOf(
+            arguments(
+                named(
+                    "One square, sample 1", """
+                        #...#
+                        .....
+                        .....
+                        .....
+                        #...#
+                    """.trimIndent()
+                ), 1
+            ),
+            arguments(
+                named(
+                    "One square, sample 2", """
+                        .#...
+                        ....#
+                        .....
+                        #....
+                        ...#.
+                    """.trimIndent()
+                ), 1
+            ),
+            arguments(
+                named(
+                    "One square, sample 3", """
+                        ..#..
+                        .....
+                        #...#
+                        .....
+                        ..#..
+                    """.trimIndent()
+                ), 1
+            ),
+            arguments(
+                named(
+                    "One square, sample 4", """
+                        ....#..
+                        .......
+                        #......
+                        .......
+                        ......#
+                        .......
+                        ..#....
+                    """.trimIndent()
+                ), 1
+            ),
+            arguments(
+                named(
+                    "Six squares, s1", """
+                        #..#..#
+                        .......
+                        .......
+                        #..#..#
+                        .......
+                        .......
+                        #..#..#
+                    """.trimIndent()
+                ), 6
+            ),
+            arguments(
+                named(
+                    "Six square, s2", """
+                        ..#....
+                        ....#..
+                        .#....#
+                        ...#...
+                        #....#.
+                        ..#....
+                        ....#..
+                    """.trimIndent()
+                ), 6
+            ),
+            arguments(
+                named(
+                    "Five squares", """
+                        #.###
+                        .##.#
+                        ##.##
+                        .#.#.
+                        .##.#
+                    """.trimIndent()
+                ), 5
+            ),
+            arguments(
+                named(
+                    "many squares", """
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                        #######
+                    """.trimIndent()
+                ), 196
             )
         )
     }
