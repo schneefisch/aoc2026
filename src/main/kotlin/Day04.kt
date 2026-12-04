@@ -3,11 +3,10 @@ package aoc
 object Day04 : Day {
     override fun part1(input: String): Int = input
         .lines()
-        .sumOf { line -> minimumInstructions(line) }
+        .sumOf(::minimumInstructions)
 
     override fun part2(input: String): Int = input
-        .lines()
-        .joinToString("")
+        .replace("\n", "")
         .let(::minimumInstructions)
 
     fun minimumInstructions(barcode: String): Int {
@@ -29,14 +28,10 @@ object Day04 : Day {
                 val pos = j % k
 
                 // check if there already exists a color at this index
-                if (slots[pos] == null) {
-                    slots[pos] = ch
-                } else if (slots[pos] == ch) {
-                    return@forEachIndexed
-                } else {
-                    // conflict, the slot is filled by another character.
-                    // increase k
-                    continue
+                when (slots[pos]) {
+                    null -> slots[pos] = ch // slot not taken, fill it with the current character
+                    ch -> {} // character is identical, that's fine, do nothing
+                    else -> continue // another character fills the slot, break foreach and increase k
                 }
             }
 
