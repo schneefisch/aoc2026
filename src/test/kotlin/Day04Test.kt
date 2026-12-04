@@ -36,7 +36,24 @@ class Day04Test {
 
     @Test
     fun `part 2 example`() {
-        assertAnswer(expected = null, actual = Day04.part2(readInput(4, example = true)))
+        val testInput = """
+            rro??
+            ?g
+            ?g???
+            ??r?????
+            ??g?
+            ??
+            yy?v?o
+            ???v
+            b?g??
+            ?y??v?or
+            ????r?o
+            ??
+            ?????
+            ?r??v?r
+        """.trimIndent()
+
+        assertAnswer(expected = 16, actual = Day04.part2(testInput))
     }
 
     @Test

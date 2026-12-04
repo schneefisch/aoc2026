@@ -5,7 +5,10 @@ object Day04 : Day {
         .lines()
         .sumOf { line -> minimumInstructions(line) }
 
-    override fun part2(input: String): Int = TODO()
+    override fun part2(input: String): Int = input
+        .lines()
+        .joinToString("")
+        .let(::minimumInstructions)
 
     fun minimumInstructions(barcode: String): Int {
         val occurringColors = barcode.filter { ch -> ch != '?' }
