@@ -16,9 +16,6 @@ object Day04 : Day {
 
         // k = number of instructions
         // k(min) = number of occurring colors
-        // stop when k == barcode length, then the minimum is already the length
-        if (occurringColors.size == barcode.length) return occurringColors.size
-
         // check which is the smallest working k
         for (k in occurringColors.size..<barcode.length) {
             val slots: MutableList<Char?> = MutableList(k) { null }
@@ -39,8 +36,6 @@ object Day04 : Day {
                     continue
                 }
             }
-            // println("barcode: $barcode")
-            // println("slots: $slots")
 
             // barcode check went through successfully
             return k
