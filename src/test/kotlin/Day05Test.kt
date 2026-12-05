@@ -3,7 +3,6 @@ package aoc
 import aoc.Day05.parseButton
 import aoc.shared.assertAnswer
 import aoc.shared.readInput
-import kotlin.math.exp
 import kotlin.test.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
