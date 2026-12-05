@@ -1,6 +1,6 @@
 package aoc
 
-import aoc.Day05.pressButton
+import aoc.Day05.parseButton
 import aoc.shared.assertAnswer
 import aoc.shared.readInput
 import kotlin.math.exp
@@ -28,7 +28,7 @@ class Day05Test {
         ]
     )
     fun `pressButton examples`(startvalue: Int, button: String, result: Int) {
-        assertAnswer(expected = result, pressButton(startvalue, button))
+        assertAnswer(expected = result, parseButton(button).press(startvalue))
     }
 
     @Test
