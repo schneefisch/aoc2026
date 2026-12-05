@@ -6,7 +6,7 @@ object Day05 : Day {
     // Sum of
     // every number that they can reach
     // with at most three button presses
-    override fun part1(input: String): Any {
+    override fun part1(input: String): Int {
         // split buttons by whitespace into a list of buttons
         val buttons = input.split(" ")
 
@@ -20,6 +20,23 @@ object Day05 : Day {
         // have a strategy that receives the button and the input value and calls the right calculation
 
         return sumSet.sum()
+    }
+
+    override fun part2(input: String): Int {
+        val buttons = input.split(" ")
+        val sumSet: MutableSet<Int> = HashSet()
+        sumSet.add(0)
+        calculationPart2(0, sumSet, buttons)
+        return sumSet.sum()
+    }
+
+    fun calculationPart2(startVal: Int, sumSet: MutableSet<Int>, buttons: List<String>) {
+        buttons.forEach { button ->
+            val newValue = pressButton(startVal, button)
+            if (newValue <= 9999 && sumSet.add(newValue)) {
+                calculationPart2(newValue, sumSet, buttons)
+            }
+        }
     }
 
     // use iteration
@@ -68,6 +85,4 @@ object Day05 : Day {
         }
         throw InvalidParameterException("Button '$button' is not a valid operation")
     }
-
-    override fun part2(input: String): Any = TODO()
 }
