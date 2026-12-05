@@ -43,6 +43,6 @@ class Day05Test {
 
     @Test
     fun `part 2`() {
-        assertAnswer(expected = null, actual = Day05.part2(readInput(5)))
+        assertAnswer(expected = 45651060, actual = Day05.part2(readInput(5)))
     }
 }

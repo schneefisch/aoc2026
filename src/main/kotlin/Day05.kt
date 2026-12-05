@@ -1,6 +1,8 @@
 package aoc
 
-import java.security.InvalidParameterException
+private const val maxValueForReachableNumbers = 9999
+
+private const val maxButtonPresses = 3
 
 object Day05 : Day {
     // Sum of
@@ -14,75 +16,63 @@ object Day05 : Day {
         // 0 can be skipped, that's just the value 0
 
         // store all values in set, so each appears only once
-        val sumSet: MutableSet<Int> = HashSet()
-        calculation(0, sumSet, 3, buttons)
+        val reachable = mutableSetOf(0)
+        collectReachableWithButtons(0, reachable, buttons, maxButtonPresses)
 
-        // have a strategy that receives the button and the input value and calls the right calculation
-
-        return sumSet.sum()
+        return reachable.sum()
     }
 
     override fun part2(input: String): Int {
         val buttons = input.split(" ")
-        val sumSet: MutableSet<Int> = HashSet()
-        sumSet.add(0)
-        calculationPart2(0, sumSet, buttons)
-        return sumSet.sum()
+        val reachable = mutableSetOf(0)
+        collectReachableUpTo(0, reachable, buttons, maxValueForReachableNumbers)
+        return reachable.sum()
     }
 
-    fun calculationPart2(startVal: Int, sumSet: MutableSet<Int>, buttons: List<String>) {
+    private fun collectReachableUpTo(current: Int, reachable: MutableSet<Int>, buttons: List<String>, maxValue: Int) {
         buttons.forEach { button ->
-            val newValue = pressButton(startVal, button)
-            if (newValue <= 9999 && sumSet.add(newValue)) {
-                calculationPart2(newValue, sumSet, buttons)
+            val newValue = pressButton(current, button)
+            if (newValue <= maxValue && reachable.add(newValue)) {
+                collectReachableUpTo(newValue, reachable, buttons, maxValue)
             }
         }
     }
 
-    // use iteration
-    fun calculation(startVal: Int, sumSet: MutableSet<Int>, buttonsToPush: Int, buttons: List<String>) {
-        // zwischensumme einspeichern
-        sumSet.add(startVal)
-
+    private fun collectReachableWithButtons(current: Int, reachable: MutableSet<Int>, buttons: List<String>, pressesLeft: Int) {
+        if (pressesLeft <= 0) return
         buttons.forEach { button ->
-            val newValue = pressButton(startVal, button)
-
-            if (buttonsToPush > 0) {
-                calculation(newValue, sumSet, buttonsToPush-1, buttons)
-            }
+            val newValue = pressButton(current, button)
+            reachable.add(newValue)
+            collectReachableWithButtons(newValue, reachable, buttons, pressesLeft - 1)
         }
     }
 
-    val appendNr = Regex("""\[(\d+)]""")
-    val multiplyNr = Regex("""\[\*(\d+)]""")
-    val divideNr = Regex("""\[/(\d+)]""")
-    val replaceOcc = Regex("""\[(\d+)->(\d+)]""")
-    val octal = Regex("""\[oct]""")
-    val backspace = Regex("""\[bksp]""")
+    private val append = Regex("""\[(\d+)]""")
+    private val multiply = Regex("""\[\*(\d+)]""")
+    private val divide = Regex("""\[/(\d+)]""")
+    private val replace = Regex("""\[(\d+)->(\d+)]""")
+    private val octal = Regex("""\[oct]""")
+    private val backspace = Regex("""\[bksp]""")
 
-    fun pressButton(value: Int, button: String): Int {
-        appendNr.matchEntire(button)?.let { match ->
+    internal fun pressButton(value: Int, button: String): Int {
+        append.matchEntire(button)?.let { match ->
             val (nr) = match.destructured
-            return "${value.toString()}$nr".toInt()
+            return "$value$nr".toInt()
         }
-        multiplyNr.matchEntire(button)?.let { match ->
+        multiply.matchEntire(button)?.let { match ->
             val (nr) = match.destructured
             return value * nr.toInt()
         }
-        divideNr.matchEntire(button)?.let { match ->
+        divide.matchEntire(button)?.let { match ->
             val (nr) = match.destructured
             return value / nr.toInt()
         }
-        replaceOcc.matchEntire(button)?.let { match ->
+        replace.matchEntire(button)?.let { match ->
             val (old, new) = match.destructured
             return value.toString().replace(old, new).toInt()
         }
-        octal.matchEntire(button)?.let { _ ->
-            return value.toString(8).toInt()
-        }
-        backspace.matchEntire(button)?.let { _ ->
-            return value / 10
-        }
-        throw InvalidParameterException("Button '$button' is not a valid operation")
+        if (octal.matches(button)) return value.toString(8).toInt()
+        if (backspace.matches(button)) return value / 10
+        throw IllegalArgumentException("Button '$button' is not a valid operation")
     }
 }
