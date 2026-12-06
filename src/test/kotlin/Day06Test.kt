@@ -17,7 +17,7 @@ class Day06Test {
 
     @Test
     fun `part 2 example`() {
-        assertAnswer(expected = null, actual = Day06.part2(readInput(6, example = true)))
+        assertAnswer(expected = "12,22", actual = Day06.part2(readInput(6, example = true)))
     }
 
     @Test

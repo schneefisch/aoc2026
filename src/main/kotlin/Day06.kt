@@ -9,9 +9,9 @@ object Day06 : Day {
 
     private fun eliminateLightsFromCorners(lights: MutableMap<Int, MutableSet<Int>>): Int {
         // find corners
-        val corners = lights.filter { lightEntry -> lightEntry.value.size == 2 }
-            .map { it.key }
-            .toSet()
+        val corners = lights
+            .filterValues { it.size == 2 }
+            .keys
 
         return eliminateUntilOneRemains(corners, lights)
     }
@@ -23,10 +23,14 @@ object Day06 : Day {
         require(lights.isNotEmpty()) { "There must be at least one light" }
         require(nextElimination.isNotEmpty()) { "There must be at least one next to eliminate" }
         // termination
-        if (lights.size < 2) return lights.keys.single()
+        if (lights.size == 1) return lights.keys.single()
 
-        // get new "nextElemination points
-        val newNext = nextElimination.flatMap { lights[it].orEmpty() }.toSet()
+        // get new "nextElemination pointsπ
+        val newNext = nextElimination
+            .flatMap { lights.getValue(it) }
+            .filter { it in lights }
+            .toSet()
+
         // remove current
         nextElimination.forEach { lights.remove(it) }
 
@@ -44,25 +48,11 @@ object Day06 : Day {
 
                 // insert the direct light (first entry)
                 connected.forEach { light ->
-                    addConnection(lights, first, light)
-                    addConnection(lights, light, first)
+                    lights.getOrPut(first) { mutableSetOf() }.add(light)
+                    lights.getOrPut(light) { mutableSetOf() }.add(first)
                 }
             }
         return lights
-    }
-
-    private fun addConnection(
-        lights: MutableMap<Int, MutableSet<Int>>,
-        first: Int,
-        second: Int
-    ) {
-        if (lights.containsKey(first)) {
-            // add connections to existing
-            lights[first]?.add(second)
-        } else {
-            // add new entry
-            lights[first] = mutableSetOf(second)
-        }
     }
 
     override fun part2(input: String): Any = TODO()
