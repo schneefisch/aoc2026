@@ -68,49 +68,36 @@ object Day06 : Day {
     ): Point {
         val grid = placeLightsInGrid(parseLights(input))
             // I only need the four points, 1,2,3 and the "light" I'm searching
-            .filter { it.key in setOf(1, 2, 3, light) }
-            .toSortedMap()
-            .values
-            .toList()
+            .filterKeys { it in setOf(1, 2, 3, light) }
 
         // first rotate and flip, since these orientations work around 0,0
         // then translate to the correct position
 
         // create all possible rotations
         // there are 8 possible rotations and flips
-        val rotatedGrids: MutableList<List<Point>> = mutableListOf()
-        rotatedGrids.add(grid)
-        var tmpGrid = grid
-        for (i in 1..3) {
-            // rotate
-            tmpGrid = tmpGrid.map { it.rotate() }
-            rotatedGrids.add(tmpGrid)
-        }
+        val rotatedGrids: MutableList<Map<Int, Point>> = generateSequence(grid) { tmpGrid ->
+            tmpGrid.mapValues { it.value.rotate() }
+        }.take(4).toMutableList()
 
         // flip all 4, resulting in 8 orientations
-        rotatedGrids += rotatedGrids.map { points -> points.map { it.flip() } }
+        rotatedGrids += rotatedGrids.map { points -> points.mapValues { it.value.flip() } }
 
-        var wantedOrientation: List<Point> = emptyList()
-
-        rotatedGrids.forEach { grid ->
+        // check all grids if the vectors match the wanted vectors
+        val wantedVectorOneTwo = targetOfLight2 - targetOfLight1
+        val wantedVectorOneThree = targetOfLight3 - targetOfLight1
+        val correctGrid: Map<Int, Point> = rotatedGrids.single { tmpGrid ->
             // check if vectors are matching
+            val vectorOneTwo = tmpGrid.getValue(2) - tmpGrid.getValue(1)
+            val vectorOneThree = tmpGrid.getValue(3) - tmpGrid.getValue(1)
 
-            val vectorOneTwo = grid[1] - grid[0] // P2 - P1
-            val vectorOneThree = grid[2] - grid[0] // P3 - P1
-            val wantedVectorOneTwo = targetOfLight2 - targetOfLight1
-            val wantedVectorOneThree = targetOfLight3 - targetOfLight1
-
-            if (vectorOneTwo == wantedVectorOneTwo
-                && vectorOneThree == wantedVectorOneThree) {
-                wantedOrientation = grid
-            }
+            // requirement to take the result
+            (vectorOneTwo == wantedVectorOneTwo
+                    && vectorOneThree == wantedVectorOneThree)
         }
 
         // calculate translation
-        val translation = targetOfLight1 - wantedOrientation[0]
-        val result = wantedOrientation[3] + translation
-
-        return result
+        val translation = targetOfLight1 - correctGrid.getValue(1)
+        return correctGrid.getValue(light) + translation
     }
 
     private fun placeLightsInGrid(lights: Map<Int, Set<Int>>): Map<Int, Point> {
