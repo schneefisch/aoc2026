@@ -9,11 +9,9 @@ object Day07 : Day {
                 val split = line.split(" is ")
                 Pair(split[0], split[1])
             }
-        val key = "SHOVEL"
 
-        val result = resolveInstruction(instructions, key)
-
-        return result
+        // start at "SHOVEL"
+        return resolveInstruction(instructions, "SHOVEL")
     }
 
     private val atPos = Regex("""at (\d+),(\d+)""")
@@ -25,7 +23,6 @@ object Day07 : Day {
         key: String
     ): Point {
         val instruction = instructions.getValue(key)
-        println("Instruction: $key = $instruction")
 
         // if we have a direct position, return
         atPos.matchEntire(instruction)
@@ -38,9 +35,6 @@ object Day07 : Day {
         betweenPos.matchEntire(instruction)
             ?.destructured
             ?.let { (pointA, pointB) ->
-                require(pointA.isNotBlank()) { "PointA must not be blank in instruction $instruction" }
-                require(pointB.isNotBlank()) { "PointB must not be blank in instruction $instruction" }
-
                 val a = resolveInstruction(instructions, pointA)
                 val b = resolveInstruction(instructions, pointB)
 
@@ -52,10 +46,8 @@ object Day07 : Day {
         fromPos.matchEntire(instruction)
             ?.destructured
             ?.let { (fromX, fromY, pointA) ->
-                val x = fromX.toInt()
-                val y = fromY.toInt()
                 val a = resolveInstruction(instructions, pointA)
-                return Point(a.x + x, a.y + y)
+                return a + Point(fromX.toInt(), fromY.toInt())
             }
 
         throw IllegalArgumentException("Invalid Instruction '$key': $instruction")
