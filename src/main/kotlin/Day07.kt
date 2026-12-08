@@ -7,51 +7,40 @@ object Day07 : Day {
         val instructions = input.lines()
             .associate { line ->
                 val split = line.split(" is ")
-                Pair(split[0], split[1])
+                Pair(split[0], parse(split[1]))
             }
 
         // start at "SHOVEL"
-        return resolveInstruction(instructions, "SHOVEL")
+        return execute(instructions, "SHOVEL")
     }
 
     private val atPos = Regex("""at (\d+),(\d+)""")
     private val betweenPos = Regex("""between ([A-Z]+) and ([A-Z]+)""")
     private val fromPos = Regex("""([+-]\d+),([+-]\d+) from ([A-Z]+)""")
 
-    private fun resolveInstruction(
-        instructions: Map<String, String>,
-        key: String
-    ): Point {
-        val instruction = instructions.getValue(key)
-
-        // if we have a direct position, return
-        atPos.matchEntire(instruction)
-            ?.destructured
-            ?.let { (xPos, yPos) ->
-                return Point(xPos.toInt(), yPos.toInt())
-            }
-
-        //  between positions, call recursively
-        betweenPos.matchEntire(instruction)
-            ?.destructured
-            ?.let { (pointA, pointB) ->
-                val a = resolveInstruction(instructions, pointA)
-                val b = resolveInstruction(instructions, pointB)
-
-                // calculate between position
-                return a + (b - a) / 2
-            }
-
-        // from position, resolved recursively
-        fromPos.matchEntire(instruction)
-            ?.destructured
-            ?.let { (fromX, fromY, pointA) ->
-                val a = resolveInstruction(instructions, pointA)
-                return a + Point(fromX.toInt(), fromY.toInt())
-            }
-
-        throw IllegalArgumentException("Invalid Instruction '$key': $instruction")
+    private sealed interface Command {
+        data class Get(val x: Int, val y: Int) : Command
+        data class Between(val a: String, val b: String) : Command
+        data class Move(val a: String, val dist: Point) : Command
     }
+
+    private fun execute(commands: Map<String, Command>, name: String): Point =
+        when (val command = commands.getValue(name)) {
+            is Command.Get -> Point(command.x, command.y)
+            is Command.Between -> {
+                val a = execute(commands, command.a)
+                val b = execute(commands, command.b)
+                a + (b - a) / 2
+            }
+
+            is Command.Move -> execute(commands, command.a) + command.dist
+        }
+
+    private fun parse(command: String): Command =
+        atPos.matchEntire(command)?.destructured?.let { (x, y) -> Command.Get(x.toInt(), y.toInt()) }
+            ?: betweenPos.matchEntire(command)?.destructured?.let { (a, b) -> Command.Between(a, b) }
+            ?: fromPos.matchEntire(command)?.destructured?.let { (x, y, a) -> Command.Move(a, Point(x.toInt(), y.toInt())) }
+            ?: error("Invalid instruction: $command")
 
     override fun part2(input: String): Any = TODO()
 }
