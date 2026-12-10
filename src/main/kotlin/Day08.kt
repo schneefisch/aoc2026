@@ -35,16 +35,13 @@ object Day08 : Day {
         // and to large for the java stringbuilder
         //
         // with gauss sum I can get the iteration and length
-        println("seed length = ${seed.length}")
-
         val k = generateSequence(1L) { it + 1 }
-            .takeWhile { (it * (it + 1L) / 2L) + seedLength < start }
+            .takeWhile { gaussSum(it) + seedLength < start }
             .last()
             .toInt()
 
         // last k before the string is longer than the start
         // required block is k+1 (and maybe k+2)
-        println("k = $k")
         val stringBuilder = StringBuilder(seed)
         var n = 1
         while (stringBuilder.length < 2 * (k + 2)) {
@@ -58,15 +55,16 @@ object Day08 : Day {
         val myString = stringBuilder.toString()
 
         // build blocks
-        val builder2 = StringBuilder()
-        builder2.append(myString.substring(k, 2 * k + 1).reversed())
-        builder2.append(myString.substring(k+1, 2 * (k+3)).reversed())
+        val resultStringAtK = StringBuilder()
+            .append(myString.substring(k, (2 * k) + 1).reversed())
+            .append(myString.substring(k + 1, (2 * k) + 3).reversed())
+            .toString()
 
-        val kSum = k.toLong() * (k.toLong() + 1L) / 2L // could produce an int out of range
-        val startS =  start - seedLength - kSum - 1
+        val kSum = gaussSum(k.toLong()) // could produce an int out of range
+        val passStartIndex = Math.toIntExact(start - seedLength - kSum - 1)
 
-        require(startS < Int.MAX_VALUE) { "startS must be in the INT range" }
-
-        return builder2.toString().substring(startS.toInt(), startS.toInt() + length)
+        return resultStringAtK.substring(passStartIndex, passStartIndex + length)
     }
+
+    private fun gaussSum(n: Long): Long = (n * (n + 1L) / 2L)
 }

@@ -22,6 +22,6 @@ class Day08Test {
 
     @Test
     fun `part 2`() {
-        assertAnswer(expected = null, actual = Day08.part2(readInput(8)))
+        assertAnswer(expected = "dmbqrvrdmbqhvwrd", actual = Day08.part2(readInput(8)))
     }
 }
