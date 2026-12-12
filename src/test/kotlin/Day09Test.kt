@@ -51,6 +51,38 @@ class Day09Test {
                 ), 1853455
             )
         )
+
+        @JvmField
+        val samples2 = listOf(
+            arguments(
+                named(
+                    "Sample 1", """
+                    ...#..
+                    ......
+                    F...F.
+                    L..7..
+                    ......
+                    ...#..
+                """.trimIndent()
+                ), 662985
+            ),
+            arguments(
+                named(
+                    "larger sample", """
+                        ..........
+                        .|.F..|...
+                        ..|....-..
+                        ...L.F-..J
+                        L...#...-.
+                        .....-...|
+                        ..7#L..|..
+                        |.........
+                        ..||..-.-.
+                        ..........
+                    """.trimIndent()
+                ), 2663193
+            )
+        )
     }
 
     @ParameterizedTest
@@ -64,9 +96,10 @@ class Day09Test {
         assertAnswer(expected = 7925609561, actual = Day09.part1(readInput(9)))
     }
 
-    @Test
-    fun `part 2 example`() {
-        assertAnswer(expected = null, actual = Day09.part2(readInput(9, example = true)))
+    @ParameterizedTest
+    @FieldSource("samples2")
+    fun `part 2 example`(text: String, expected: Int) {
+        assertAnswer(expected = expected, actual = Day09.part2(text))
     }
 
     @Test
