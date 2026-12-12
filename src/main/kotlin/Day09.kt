@@ -39,12 +39,16 @@ object Day09 : Day {
     }
 
     override fun part1(input: String): Any {
-        val mainboard = input.lines()
-            .map { line ->
-                line.map { Tile.from(it) }
-                    .toMutableList()
-            }
+        val mainboard = parseInput(input)
 
+        fillEasyTiles(mainboard)
+        printMainboard(mainboard)
+
+        // calculate
+        return calculatePrintTime(mainboard)
+    }
+
+    private fun fillEasyTiles(mainboard: List<MutableList<Tile>>) {
         var changes = 1
         while (changes > 0) {
             // reset changes
@@ -63,20 +67,24 @@ object Day09 : Day {
                 }
             }
         }
-        println("\nmainboard: \n")
-        printMainboard(mainboard)
-
-        // calculate
-        return mainboard.withIndex()
-            .sumOf { (y, row) ->
-                row.withIndex()
-                    .sumOf { (x, tile) ->
-                        tile.printTime * (1 + y + x * 1000L)
-                    }
-            }
     }
 
+    private fun parseInput(input: String): List<MutableList<Tile>> = input.lines()
+        .map { line ->
+            line.map { Tile.from(it) }
+                .toMutableList()
+        }
+
+    private fun calculatePrintTime(mainboard: List<List<Tile>>): Long = mainboard.withIndex()
+        .sumOf { (y, row) ->
+            row.withIndex()
+                .sumOf { (x, tile) ->
+                    tile.printTime * (1 + y + x * 1000L)
+                }
+        }
+
     fun printMainboard(mainboard: List<MutableList<Tile>>) {
+        println("\nmainboard: \n")
         mainboard.forEach { line ->
             line.forEach { print(it.symbol) }
             print("\n")
@@ -111,5 +119,12 @@ object Day09 : Day {
         }
     }
 
-    override fun part2(input: String): Any = TODO()
+    override fun part2(input: String): Any {
+        val mainboard = parseInput(input)
+
+        fillEasyTiles(mainboard)
+        // ????
+
+        return calculatePrintTime(mainboard)
+    }
 }
