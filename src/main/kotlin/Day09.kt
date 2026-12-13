@@ -49,24 +49,22 @@ object Day09 : Day {
     }
 
     private fun fillEasyTiles(mainboard: List<MutableList<Tile>>) {
-        var changes = 1
-        while (changes > 0) {
+        do {
             // reset changes
-            changes = 0
-            mainboard.forEachIndexed { y, row ->
-                row.forEachIndexed { x, tile ->
-                    if (tile != Tile.DAMAGED) return@forEachIndexed
+            var changed = false
+            for ((y, row) in mainboard.withIndex()) {
+                for ((x, tile) in row.withIndex()) {
+                    if (tile != Tile.DAMAGED) continue
 
                     // check surrounding
                     // if only two sides are free, we can fill it
-                    val newTile = deriveConnection(y, x, mainboard)
-                    if (newTile != tile) {
-                        changes++
+                    deriveConnection(y, x, mainboard)?.let { newTile ->
+                        changed = true
                         mainboard[y][x] = newTile
                     }
                 }
             }
-        }
+        } while (changed)
     }
 
     private fun parseInput(input: String): List<MutableList<Tile>> = input.lines()
@@ -91,7 +89,7 @@ object Day09 : Day {
         }
     }
 
-    fun deriveConnection(y: Int, x: Int, mainboard: List<MutableList<Tile>>): Tile {
+    fun deriveConnection(y: Int, x: Int, mainboard: List<MutableList<Tile>>): Tile? {
         val possibleDirections = setOf(UP, DOWN, LEFT, RIGHT)
             .mapNotNull { direction ->
                 val neighbour = mainboard.getOrNull(y + direction.rowOffset)?.getOrNull(x + direction.colOffset)
@@ -115,7 +113,7 @@ object Day09 : Day {
             Tile.entries.first { it.directions.containsAll(connectedDirections) }
         } else {
             // otherwise return current value
-            mainboard[y][x]
+            null
         }
     }
 
